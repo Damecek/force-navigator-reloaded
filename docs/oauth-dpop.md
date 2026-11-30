@@ -5,7 +5,7 @@ The extension supports OAuth 2.0 Demonstrating Proof of Possession ([RFC 9449](h
 ## Status
 
 - The client is implemented and verified.
-- The Dev connected app requires DPoP since November 20, 2026. The setting is not locked. Bearer grants of the Dev app no longer work, and each needs `Extension > Authorize` once per org.
+- The Dev connected app requires DPoP since November 20, 2026. The maintainer locked the setting on November 30, 2026, so only Salesforce Customer Support can turn it off. Bearer grants of the Dev app no longer work, and each needs `Extension > Authorize` once per org.
 - The Prod connected app requires DPoP since November 30, 2026. The setting is not locked. Bearer grants of the Prod app no longer work, and each needs `Extension > Authorize` once per org. Extension versions below 5.19.0 cannot authorize with the Prod app.
 - Full compliance with the Salesforce installation requirement needs the rollout steps below, including the separately gated locking step. No compliance is claimed here.
 - The Salesforce CLI plugin is unchanged. It uses the authorization of Salesforce CLI, and extension DPoP does not cover CLI-owned grants.
@@ -113,18 +113,19 @@ Both features need the `web` scope, as before. The extension requests it while o
 
 ## Rollout plan
 
-The Dev app steps were executed on November 20, 2026. **Require DPoP** was turned on for the Prod app on November 30, 2026. No control is locked. Enabling **Require DPoP** on an app affects every org and user of that app at once. Locking is irreversible.
+The Dev app steps were executed on November 20, 2026. **Require DPoP** was turned on for the Prod app on November 30, 2026. On the Dev app the 30-day idle limit and, since November 30, DPoP are locked. No control of the Prod app was locked. Enabling **Require DPoP** on an app affects every org and user of that app at once. Locking is irreversible.
 
 ### Dev app
 
 The Dev app is used by unpacked development builds only. Its owner org is reached through the CLI alias `force-navigator-connected-app`.
 
 1. Done: the change is merged. Everyone who runs a development build updates it and runs `Extension > Authorize` once per org.
-2. Done: the setting is on and not locked. The metadata field is `isDPopEnabled` in `oauthConfig`. It exists in Metadata API 68.0 and not in 64.0, so `sf/sfdx-project.json` now uses 68.0. A deploy of `ConnectedApp:Force_Navigator_Reloaded_Dev` alone changed it, after a validation run. Reading both apps through the Metadata API before and after showed one difference, `isDPopEnabled` from `false` to `true` on the Dev app. The Prod definition was identical.
+2. Done: the setting is on. It was not locked until November 30, 2026, see step 7. The metadata field is `isDPopEnabled` in `oauthConfig`. It exists in Metadata API 68.0 and not in 64.0, so `sf/sfdx-project.json` now uses 68.0. A deploy of `ConnectedApp:Force_Navigator_Reloaded_Dev` alone changed it, after a validation run. Reading both apps through the Metadata API before and after showed one difference, `isDPopEnabled` from `false` to `true` on the Dev app. The Prod definition was identical.
 3. Done: `Force_Navigator_Reloaded_Dev.connectedApp-meta.xml` carries `<isDPopEnabled>true</isDPopEnabled>`.
 4. Done by automation in `carvago-dev` and `carvago-uat`, see the installed-extension evidence. The manual acceptance below is still open.
-5. Done: on November 30, 2026 the Insights page of a subscriber org showed the Dev app with OAuth Control 3/3 and Proof of Possession Control 1/1, so the unlocked setting counts. Before the change the same page showed 0/1. The proof-of-possession badge was orange and the OAuth badge was green. The Security Posture window of the app still listed "IP Allowlist isn't securely configured" and "DPoP isn't securely configured" as outstanding issues under "Salesforce requires at least one of these proof-of-possession controls". Other apps on the same page had a green 1/1 badge. Salesforce Help for the Insights page does not describe this state, and the Metadata, Tooling, and data APIs of the owner org expose no field for a locked control. On the same day the **Confirm and Lock Security Controls** window of the Dev app in the owner org listed four controls. The 30-day idle limit was checked and not editable, which reads as already locked. PKCE, refresh token rotation, and DPoP were unchecked, so they are not locked. The OAuth group is therefore green with two controls that are not locked. A missing lock explains the orange badge only if Insights treats the proof-of-possession group differently. The cause is open.
-6. Roll back by turning the setting off if a regression appears: set `isDPopEnabled` to `false` and deploy the Dev app alone. That works only while the setting is not locked.
+5. Done: on November 30, 2026 the Insights page of a subscriber org showed the Dev app with OAuth Control 3/3 and Proof of Possession Control 1/1, so the unlocked setting counts. Before the change the same page showed 0/1. The proof-of-possession badge was orange and the OAuth badge was green. The Security Posture window of the app still listed "IP Allowlist isn't securely configured" and "DPoP isn't securely configured" as outstanding issues under "Salesforce requires at least one of these proof-of-possession controls". Other apps on the same page had a green 1/1 badge. Salesforce Help for the Insights page does not describe this state, and the Metadata, Tooling, and data APIs of the owner org expose no field for a locked control. On the same day the **Confirm and Lock Security Controls** window of the Dev app in the owner org listed four controls. The 30-day idle limit was checked and not editable, which reads as already locked. PKCE, refresh token rotation, and DPoP were unchecked, so they are not locked. The OAuth group is therefore green with two controls that are not locked. A missing lock explains the orange badge only if Insights treats the proof-of-possession group differently. See step 7 for the test of that explanation.
+6. No rollback since November 30, 2026. Until the lock, the rollback was to set `isDPopEnabled` to `false` and deploy the Dev app alone.
+7. Done on November 30, 2026, as a test of the lock explanation: the maintainer locked **Require DPoP** on the Dev app in the **Confirm and Lock Security Controls** window and left PKCE and refresh token rotation unlocked. Shortly afterwards the Insights page of the subscriber org still showed an orange Proof of Possession Control 1/1 badge with the tooltip "Refresh Token IP Allowlist: Off" and "DPoP: On, not securely configured". The Metadata API 68.0 read of both apps was identical before and after the lock, so the lock is not visible in metadata. The authorization probe was unchanged. A delay of the Insights page was not ruled out. What Insights expects of DPoP beyond the enabled and locked setting is open, and Salesforce Help does not say.
 
 `npm run deploy` in `sf` deploys both apps. Use `sf project deploy start -m 'ConnectedApp:Force_Navigator_Reloaded_Dev'` for a Dev-only change.
 
@@ -200,6 +201,7 @@ On November 30, 2026 an unauthenticated request to `/services/oauth2/authorize` 
 - Before the deploy both sandboxes answered 302 to both requests. The Dev app, which already required DPoP, answered 400 without `dpop_jkt` and 302 with it.
 - The deploy finished at 08:02 UTC. The probe ran every minute. Both sandboxes still answered 302 without `dpop_jkt` at 08:08 and answered 400 at 08:09, so the setting arrived between six and eight minutes after the deploy.
 - After that the Prod app answered 400 without `dpop_jkt` and 302 with it in both sandboxes, and the Dev app answered as before.
+- With **Require DPoP** on, both apps refused the flows that cannot carry a proof. An unauthenticated authorization request in `carvago-dev` with `response_type=token` or `response_type=hybrid_token` returned 400 with `invalid_grant` and the description "dpop enablement disables this flow".
 
 The Web Store build 5.19.0 was not run by automation. On November 24, 2026, before the Prod app required DPoP, the maintainer was asked to run `Extension > Authorize` and one Login As with that build in one org and reported that it works. On November 30, 2026, after the Prod app required DPoP, the maintainer repeated both and reported that Login As and `Extension > Authorize` work.
 
@@ -239,13 +241,15 @@ Left unchanged on purpose:
 - Login As with a grant that lacks the `web` scope beyond the opened private window: whether Salesforce continues to the target user after a manual sign-in was not checked.
 - Aborted IndexedDB transactions in a real browser. Unit tests use an in-memory replacement.
 - The locked state of the Prod app's controls, how the idle limit of the Dev app became locked, and a 30-day idle expiry.
+- The locked DPoP control of the Dev app as shown in the owner org. The lock is recorded from the maintainer's report.
+- How a metadata deploy behaves for a locked control.
 
 ### Test side effects
 
 - Salesforce keeps five grants per user and app and drops the least recently used one. The test authorizations dropped five unused test grants from November 9, three in `carvago-dev` and two in `carvago-uat`. Grants in real use were not affected.
 - Four bound test grants from November 17 were left on the server because their keys were destroyed before revocation: one in `carvago-dev` and three in `carvago-uat`. A later test authorization in `carvago-uat` dropped one of them as the least recently used grant, so three remain. Nobody can use them. An administrator can revoke them under the user's **OAuth Connected Apps**, or they end with the idle limit.
 - All other test grants were revoked individually, including those of November 20. One more unused test grant from November 9 in `carvago-dev` was dropped as the least recently used grant. No grant of another user was touched.
-- The only app setting changed is **Require DPoP**, on the Dev app on November 20, 2026 and on the Prod app on November 30, 2026. Each change made every bearer grant of that app unusable, in every org.
+- The only app setting changed is **Require DPoP**, on the Dev app on November 20, 2026 and on the Prod app on November 30, 2026. Each change made every bearer grant of that app unusable, in every org. The lock of that setting on the Dev app on November 30 is irreversible without Salesforce Customer Support.
 - The enforcement probe of November 30 sent unauthenticated authorization requests only. It created no grant and no session.
 
 ## Manual acceptance
