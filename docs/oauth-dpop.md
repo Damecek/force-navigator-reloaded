@@ -6,7 +6,7 @@ The extension supports OAuth 2.0 Demonstrating Proof of Possession ([RFC 9449](h
 
 - The client is implemented and verified.
 - The Dev connected app requires DPoP since November 20, 2026. The maintainer locked the setting on November 30, 2026, so only Salesforce Customer Support can turn it off. Bearer grants of the Dev app no longer work, and each needs `Extension > Authorize` once per org.
-- The Prod connected app requires DPoP since November 30, 2026. The setting is not locked. Bearer grants of the Prod app no longer work, and each needs `Extension > Authorize` once per org. Extension versions below 5.19.0 cannot authorize with the Prod app.
+- The Prod connected app requires DPoP since November 30, 2026. The setting is not locked. Bearer grants of the Prod app no longer work, and each needs `Extension > Authorize` once per org. Extension versions below 5.19.0 cannot authorize with the Prod app. The Prod app also enforces the 30-day idle limit of refresh tokens since November 30, 2026, so its definition now matches the Dev app in every OAuth setting.
 - Full compliance with the Salesforce installation requirement needs the rollout steps below, including the separately gated locking step. No compliance is claimed here.
 - The Salesforce CLI plugin is unchanged. It uses the authorization of Salesforce CLI, and extension DPoP does not cover CLI-owned grants.
 
@@ -131,7 +131,7 @@ The Dev app is used by unpacked development builds only. Its owner org is reache
 
 ### Prod app
 
-0. Open: the idle-expiry enforcement of the Prod app is off. The Metadata API 68.0 read `isEnforceRefreshTokenTTL=false` for the Prod app on November 20 and on November 30, 2026, and subscriber Insights showed its OAuth controls as 2 of 3. `Force_Navigator_Reloaded_Prod.connectedApp-meta.xml` said `true` until November 30 and now says `false`, so a deploy does not change the setting. Turning it on is a separate decision. On the Dev app this control appears locked although nobody recorded locking it, so treat turning it on for the Prod app as possibly irreversible.
+0. Done on November 30, 2026: the Prod app enforces the 30-day idle limit of refresh tokens. The Metadata API 68.0 had read `isEnforceRefreshTokenTTL=false` for the Prod app on November 20 and before this change, and subscriber Insights had shown its OAuth controls as 2 of 3, although the Prod file had said `true` since the rotation rollout. The earlier deploys used API 64.0, which does not know the field. A deploy of `ConnectedApp:Force_Navigator_Reloaded_Prod` alone at API 68.0 changed it, after a validation run and after the **Require DPoP** change. Reading both apps before and after showed one difference, `isEnforceRefreshTokenTTL` from `false` to `true` on the Prod app. The refresh token policy of the Prod app was already 30 days of inactivity. On the Dev app this control appears locked although nobody recorded locking it, so the Prod change may be irreversible. Whether it is was not read.
 1. Done: version 5.19.0, the first with DPoP, was tagged and uploaded on November 23, 2026. The public update check of the Chrome Web Store returned 5.18.0 that day and 5.19.0 on November 24. The five full days ended on November 29.
 2. In effect since November 30: every user whose grant predates DPoP is asked for `Extension > Authorize` once per org. Users on a client below 5.19.0 cannot authorize at all, which is why the waiting period mattered.
 3. Done on November 30, 2026: **Require DPoP** is on for the existing Prod app and not locked. The consumer key and callback are unchanged. A deploy of `ConnectedApp:Force_Navigator_Reloaded_Prod` alone changed it, after a validation run. Reading both apps through the Metadata API 68.0 before and after showed one difference, `isDPopEnabled` from `false` to `true` on the Prod app. The Dev definition was identical. See the Prod enforcement probe in the evidence.
@@ -241,6 +241,7 @@ Left unchanged on purpose:
 - Login As with a grant that lacks the `web` scope beyond the opened private window: whether Salesforce continues to the target user after a manual sign-in was not checked.
 - Aborted IndexedDB transactions in a real browser. Unit tests use an in-memory replacement.
 - The locked state of the Prod app's controls, how the idle limit of the Dev app became locked, and a 30-day idle expiry.
+- The subscriber Insights count of the Prod app after the idle limit was turned on, and the effect of that change on grants issued before it.
 - The locked DPoP control of the Dev app as shown in the owner org. The lock is recorded from the maintainer's report.
 - How a metadata deploy behaves for a locked control.
 
@@ -249,7 +250,7 @@ Left unchanged on purpose:
 - Salesforce keeps five grants per user and app and drops the least recently used one. The test authorizations dropped five unused test grants from November 9, three in `carvago-dev` and two in `carvago-uat`. Grants in real use were not affected.
 - Four bound test grants from November 17 were left on the server because their keys were destroyed before revocation: one in `carvago-dev` and three in `carvago-uat`. A later test authorization in `carvago-uat` dropped one of them as the least recently used grant, so three remain. Nobody can use them. An administrator can revoke them under the user's **OAuth Connected Apps**, or they end with the idle limit.
 - All other test grants were revoked individually, including those of November 20. One more unused test grant from November 9 in `carvago-dev` was dropped as the least recently used grant. No grant of another user was touched.
-- The only app setting changed is **Require DPoP**, on the Dev app on November 20, 2026 and on the Prod app on November 30, 2026. Each change made every bearer grant of that app unusable, in every org. The lock of that setting on the Dev app on November 30 is irreversible without Salesforce Customer Support.
+- The app settings changed are **Require DPoP**, on the Dev app on November 20, 2026 and on the Prod app on November 30, 2026, and the 30-day idle limit of refresh tokens on the Prod app on November 30, 2026. Each change made every bearer grant of that app unusable, in every org. The lock of that setting on the Dev app on November 30 is irreversible without Salesforce Customer Support.
 - The enforcement probe of November 30 sent unauthenticated authorization requests only. It created no grant and no session.
 
 ## Manual acceptance

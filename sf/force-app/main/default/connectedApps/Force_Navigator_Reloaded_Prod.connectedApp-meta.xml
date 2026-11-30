@@ -15,7 +15,7 @@
         <isCodeCredentialPostOnly>false</isCodeCredentialPostOnly>
         <isConsumerSecretOptional>true</isConsumerSecretOptional>
         <isDPopEnabled>true</isDPopEnabled>
-        <isEnforceRefreshTokenTTL>false</isEnforceRefreshTokenTTL>
+        <isEnforceRefreshTokenTTL>true</isEnforceRefreshTokenTTL>
         <isIntrospectAllTokens>false</isIntrospectAllTokens>
         <isNamedUserJwtEnabled>false</isNamedUserJwtEnabled>
         <isPkceRequired>true</isPkceRequired>
