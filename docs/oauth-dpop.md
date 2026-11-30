@@ -6,7 +6,7 @@ The extension supports OAuth 2.0 Demonstrating Proof of Possession ([RFC 9449](h
 
 - The client is implemented and verified.
 - The Dev connected app requires DPoP since November 20, 2026. The setting is not locked. Bearer grants of the Dev app no longer work, and each needs `Extension > Authorize` once per org.
-- The Prod connected app still accepts bearer tokens. Salesforce issues bound tokens to a client that asks for them and keeps accepting bearer grants until the app requires DPoP.
+- The Prod connected app requires DPoP since November 30, 2026. The setting is not locked. Bearer grants of the Prod app no longer work, and each needs `Extension > Authorize` once per org. Extension versions below 5.19.0 cannot authorize with the Prod app.
 - Full compliance with the Salesforce installation requirement needs the rollout steps below, including the separately gated locking step. No compliance is claimed here.
 - The Salesforce CLI plugin is unchanged. It uses the authorization of Salesforce CLI, and extension DPoP does not cover CLI-owned grants.
 
@@ -113,7 +113,7 @@ Both features need the `web` scope, as before. The extension requests it while o
 
 ## Rollout plan
 
-The Dev app steps were executed on November 20, 2026. Nothing was executed for the Prod app. Enabling **Require DPoP** on an app affects every org and user of that app at once. Locking is irreversible.
+The Dev app steps were executed on November 20, 2026. **Require DPoP** was turned on for the Prod app on November 30, 2026. No control is locked. Enabling **Require DPoP** on an app affects every org and user of that app at once. Locking is irreversible.
 
 ### Dev app
 
@@ -130,11 +130,11 @@ The Dev app is used by unpacked development builds only. Its owner org is reache
 
 ### Prod app
 
-0. Resolve the idle-expiry mismatch first. On November 20, 2026 the Metadata API 68.0 read `isEnforceRefreshTokenTTL=false` for the Prod app, and subscriber Insights showed its OAuth controls as 2 of 3, while `Force_Navigator_Reloaded_Prod.connectedApp-meta.xml` says `true`. `sf/sfdx-project.json` now uses API 68.0, which knows this field, so `npm run deploy` sends `true` for the Prod app.
-1. Release the client first. Confirm that the version with DPoP is publicly available in the Chrome Web Store, then wait at least five full days, as for rotation. A pending review does not start the waiting period.
-2. Expect every user whose grant predates the release to be asked for `Extension > Authorize` once per org when DPoP becomes required. Users on an older client cannot authorize at all afterwards, which is why the waiting period matters.
-3. Turn on **Require DPoP** on the existing Prod app. Keep the consumer key and callback. Update the Prod metadata file to match a fresh retrieve.
-4. Monitor reports. Keep the setting reversible until acceptance and adoption are confirmed.
+0. Open: the idle-expiry enforcement of the Prod app is off. The Metadata API 68.0 read `isEnforceRefreshTokenTTL=false` for the Prod app on November 20 and on November 30, 2026, and subscriber Insights showed its OAuth controls as 2 of 3. `Force_Navigator_Reloaded_Prod.connectedApp-meta.xml` said `true` until November 30 and now says `false`, so a deploy does not change the setting. Turning it on is a separate decision.
+1. Done: version 5.19.0, the first with DPoP, was tagged and uploaded on November 23, 2026. The public update check of the Chrome Web Store returned 5.18.0 that day and 5.19.0 on November 24. The five full days ended on November 29.
+2. In effect since November 30: every user whose grant predates DPoP is asked for `Extension > Authorize` once per org. Users on a client below 5.19.0 cannot authorize at all, which is why the waiting period mattered.
+3. Done on November 30, 2026: **Require DPoP** is on for the existing Prod app and not locked. The consumer key and callback are unchanged. A deploy of `ConnectedApp:Force_Navigator_Reloaded_Prod` alone changed it, after a validation run. Reading both apps through the Metadata API 68.0 before and after showed one difference, `isDPopEnabled` from `false` to `true` on the Prod app. The Dev definition was identical. See the Prod enforcement probe in the evidence.
+4. Open: monitor reports. Keep the setting reversible until acceptance and adoption are confirmed. Roll back by setting `isDPopEnabled` to `false` in the Prod file and deploying the Prod app alone with `sf project deploy start -m 'ConnectedApp:Force_Navigator_Reloaded_Prod'`.
 5. As a separately approved, irreversible step, lock PKCE, refresh token rotation, and proof of possession. An enabled checkbox or a 3/3 count is not evidence of a lock. Verify the locked state of each control in the owner org and in subscriber Insights.
 
 ## Verification evidence
@@ -193,6 +193,16 @@ Passed on November 20, 2026 with the Dev app requiring DPoP, on the merged code 
 - `carvago-dev`: a profile that held a real bearer grant ended with `Extension > Authorize` in the palette after one refresh without a proof, and authorizing stored a bound grant and restored the commands.
 - `carvago-uat`: with the default settings `Extension > Authorize` stored a bound grant with the scopes `refresh_token web api`, and the Login As command opened a private window that landed in Lightning as the dedicated test user.
 
+### Prod app enforcement probe
+
+On November 30, 2026 an unauthenticated request to `/services/oauth2/authorize` with the Prod client, its callback, the scopes `web api refresh_token`, and a PKCE challenge was sent to `carvago-dev` and `carvago-uat`, once without `dpop_jkt` and once with it. The request needs no login and creates no grant.
+
+- Before the deploy both sandboxes answered 302 to both requests. The Dev app, which already required DPoP, answered 400 without `dpop_jkt` and 302 with it.
+- The deploy finished at 08:02 UTC. The probe ran every minute. Both sandboxes still answered 302 without `dpop_jkt` at 08:08 and answered 400 at 08:09, so the setting arrived between six and eight minutes after the deploy.
+- After that the Prod app answered 400 without `dpop_jkt` and 302 with it in both sandboxes, and the Dev app answered as before.
+
+The Web Store build 5.19.0 was not run by automation. On November 24, 2026, before the Prod app required DPoP, the maintainer was asked to run `Extension > Authorize` and one Login As with that build in one org and reported that it works.
+
 ### Independent review
 
 Three rounds of independent security review (Open Code Review in delegation mode, GPT-6.2 Astra at high reasoning effort) covered the change. The first two rounds ended with a rejection and a list of findings. The third round accepted commit `9d4cd44` and found no new runtime defect.
@@ -218,9 +228,10 @@ Left unchanged on purpose:
 
 ### Not verified
 
-- Behavior with **Require DPoP** turned on for the Prod app. The setting was changed on the Dev app only.
-- The subscriber Insights page after the Dev app started to require DPoP.
-- The Prod app, the Web Store build, and any org other than the two sandboxes.
+- Token, refresh, and API behavior of the Prod app with **Require DPoP** turned on. Only its authorization endpoint was probed, without a login.
+- The Web Store build after the Prod app started to require DPoP, and the Web Store build under automation at any time.
+- The subscriber Insights page after the Dev app and the Prod app started to require DPoP.
+- Any org other than the two sandboxes.
 - Expiry of a nonce after 24 hours. The recovery through a 401 and a refresh is covered by a unit test only.
 - Google Chrome stable with a real keyboard shortcut and a visible OAuth consent page. The test profile had an approved app, so authorization completed without consent.
 - More than two concurrent tabs in the installed extension. Higher concurrency passed in the harness.
@@ -234,7 +245,8 @@ Left unchanged on purpose:
 - Salesforce keeps five grants per user and app and drops the least recently used one. The test authorizations dropped five unused test grants from November 9, three in `carvago-dev` and two in `carvago-uat`. Grants in real use were not affected.
 - Four bound test grants from November 17 were left on the server because their keys were destroyed before revocation: one in `carvago-dev` and three in `carvago-uat`. A later test authorization in `carvago-uat` dropped one of them as the least recently used grant, so three remain. Nobody can use them. An administrator can revoke them under the user's **OAuth Connected Apps**, or they end with the idle limit.
 - All other test grants were revoked individually, including those of November 20. One more unused test grant from November 9 in `carvago-dev` was dropped as the least recently used grant. No grant of another user was touched.
-- The only app setting changed is **Require DPoP** on the Dev app, on November 20, 2026. It made every bearer grant of the Dev app unusable, in every org.
+- The only app setting changed is **Require DPoP**, on the Dev app on November 20, 2026 and on the Prod app on November 30, 2026. Each change made every bearer grant of that app unusable, in every org.
+- The enforcement probe of November 30 sent unauthenticated authorization requests only. It created no grant and no session.
 
 ## Manual acceptance
 
