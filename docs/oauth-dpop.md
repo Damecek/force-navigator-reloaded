@@ -123,7 +123,7 @@ The Dev app is used by unpacked development builds only. Its owner org is reache
 2. Done: the setting is on and not locked. The metadata field is `isDPopEnabled` in `oauthConfig`. It exists in Metadata API 68.0 and not in 64.0, so `sf/sfdx-project.json` now uses 68.0. A deploy of `ConnectedApp:Force_Navigator_Reloaded_Dev` alone changed it, after a validation run. Reading both apps through the Metadata API before and after showed one difference, `isDPopEnabled` from `false` to `true` on the Dev app. The Prod definition was identical.
 3. Done: `Force_Navigator_Reloaded_Dev.connectedApp-meta.xml` carries `<isDPopEnabled>true</isDPopEnabled>`.
 4. Done by automation in `carvago-dev` and `carvago-uat`, see the installed-extension evidence. The manual acceptance below is still open.
-5. Open: confirm in subscriber Insights that proof of possession counts as on. Whether an unlocked setting counts was not read.
+5. Done: on November 30, 2026 the Insights page of a subscriber org showed the Dev app with OAuth Control 3/3 and Proof of Possession Control 1/1, so the unlocked setting counts. Before the change the same page showed 0/1. The proof-of-possession badge was orange and the OAuth badge was green. What the orange color means was not read.
 6. Roll back by turning the setting off if a regression appears: set `isDPopEnabled` to `false` and deploy the Dev app alone. That works only while the setting is not locked.
 
 `npm run deploy` in `sf` deploys both apps. Use `sf project deploy start -m 'ConnectedApp:Force_Navigator_Reloaded_Dev'` for a Dev-only change.
@@ -230,7 +230,7 @@ Left unchanged on purpose:
 
 - Token, refresh, and API behavior of the Prod app with **Require DPoP** turned on. Only its authorization endpoint was probed, without a login.
 - The Web Store build after the Prod app started to require DPoP, and the Web Store build under automation at any time.
-- The subscriber Insights page after the Dev app and the Prod app started to require DPoP.
+- The subscriber Insights row of the Prod app after it started to require DPoP, and the meaning of the orange proof-of-possession badge on the Dev row.
 - Any org other than the two sandboxes.
 - Expiry of a nonce after 24 hours. The recovery through a 401 and a refresh is covered by a unit test only.
 - Google Chrome stable with a real keyboard shortcut and a visible OAuth consent page. The test profile had an approved app, so authorization completed without consent.
