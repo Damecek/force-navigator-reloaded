@@ -232,6 +232,28 @@ export function buildEntityCommands(
 
   return commands;
 }
+/**
+ * Build custom setting definition and data navigation descriptors.
+ * @param {import('./queries.js').CustomSettingDefinition[]} customSettings Custom setting definitions.
+ * @returns {import('./staticCommands.js').Command[]}
+ */
+export function buildCustomSettingCommands(customSettings) {
+  const setupPath = (address) =>
+    `/lightning/setup/CustomSettings/page?address=${encodeURIComponent(address)}`;
+  return customSettings.flatMap(({ DurableId, KeyPrefix, Label }) => [
+    {
+      id: `customsetting-detail-${DurableId}`,
+      label: `Custom Settings > ${Label} > Details`,
+      path: setupPath(`/setup/ui/viewCustomSettings.apexp?id=${DurableId}`),
+    },
+    {
+      id: `customsetting-manage-${KeyPrefix}`,
+      label: `Custom Settings > ${Label} > Manage`,
+      path: setupPath(`/setup/ui/listCustomSettingsData.apexp?id=${KeyPrefix}`),
+    },
+  ]);
+}
+
 function hasAnySObjectSettings(settings) {
   return Boolean(settings && Object.values(settings).some(Boolean));
 }

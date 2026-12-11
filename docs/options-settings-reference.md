@@ -26,6 +26,8 @@ This document explains each key in the Settings JSON shown on the extension opti
 
 `Commands.EntityDefinition.CustomMetadata`: Includes custom metadata type commands. Default: `true`.
 
+`Commands.EntityDefinition.CustomSetting`: Includes custom setting definition and data commands. Default: `true`.
+
 `Commands.EntityDefinition.SObjectEntityType`: Controls SObject-related sub-groups.
 
 `Commands.EntityDefinition.SObjectEntityType.SObjectFieldsAndRelationships`: Includes object fields and relationships commands. Default: `true`.

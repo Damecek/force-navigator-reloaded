@@ -168,6 +168,16 @@ export const navigationMatrix: NavigationCase[] = [
     id: /^custommetadata-list-/,
     dom: customMetadataList,
   },
+  {
+    name: 'Custom setting definition',
+    id: /^customsetting-detail-/,
+    dom: objectSectionNamed('Custom Setting Definition', 'Custom Fields'),
+  },
+  {
+    name: 'Custom setting data',
+    id: /^customsetting-manage-/,
+    dom: objectSectionNamed('Custom Setting'),
+  },
   { name: 'Flow definition', id: /^flow-definition-/, dom: leaf },
   { name: 'Latest Flow version', id: /^flow-latest-/, dom: leaf },
   { name: 'Active Flow version', id: /^flow-active-/, dom: leaf },

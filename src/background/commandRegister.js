@@ -1,6 +1,7 @@
 import {
   buildSetupCommands,
   buildEntityCommands,
+  buildCustomSettingCommands,
   buildFlowCommands,
   buildLightningAppCommands,
   buildPermissionCommands,
@@ -16,6 +17,7 @@ import {
   CacheManager,
   COMMANDS_SETTINGS_KEY,
   CUSTOM_METADATA_ENTITY_TYPE,
+  CUSTOM_SETTING_ENTITY_TYPE,
   ENTITY_CACHE_KEY,
   ENTITY_CACHE_TTL,
   ENTITY_DEFINITION_SETTINGS_KEY,
@@ -56,6 +58,7 @@ import { ensureToken, tokenHasScope } from './auth/auth.js';
 import {
   fetchApexClassesFromSalesforce,
   fetchApexTriggersFromSalesforce,
+  fetchCustomSettingsFromSalesforce,
   fetchEntityDefinitionsFromSalesforce,
   fetchExperienceSitesFromSalesforce,
   fetchFlowDefinitionsFromSalesforce,
@@ -300,11 +303,22 @@ async function getEntityCommands(hostname, connection) {
           ENTITY_DEFINITION_SETTINGS_KEY,
           SOBJECT_ENTITY_TYPE,
         ])) ?? {};
-      return buildEntityCommands(
-        entities,
-        includeCustomMetadata,
-        includeSObjectSettings
-      );
+      const includeCustomSettings = await getSetting([
+        COMMANDS_SETTINGS_KEY,
+        ENTITY_DEFINITION_SETTINGS_KEY,
+        CUSTOM_SETTING_ENTITY_TYPE,
+      ]);
+      const customSettings = includeCustomSettings
+        ? await fetchCustomSettingsFromSalesforce(connection)
+        : [];
+      return [
+        ...buildEntityCommands(
+          entities,
+          includeCustomMetadata,
+          includeSObjectSettings
+        ),
+        ...buildCustomSettingCommands(customSettings),
+      ];
     },
   });
 }
