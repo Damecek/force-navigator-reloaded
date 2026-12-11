@@ -21,7 +21,7 @@ and other org destinations without leaving the keyboard. It is available directl
 - **Aura Navigation**: Uses Salesforce Aura navigation events when available, with URL fallback for reliability
 - **SLDS Integration**: Uses Salesforce Lightning Design System for a native look and feel
 - **Modern Architecture**: Built with [LWC OSS](https://lwc.dev/) (Lightning Web Components) for composable UI
-- **Dynamic & Configurable Commands**: Fetches and caches Salesforce setup menu items, SObjects, Flows, Apex classes,
+- **Dynamic & Configurable Commands**: Fetches and caches Salesforce setup menu items, SObjects, custom settings, Flows, Apex classes,
   Apex triggers, Experience Cloud Workspaces and Builders, Lightning apps, Permission Sets, Permission Set Groups,
   active Users, and Login As actions directly from your org. Edit the JSON settings to include or exclude specific
   command sources from the palette.

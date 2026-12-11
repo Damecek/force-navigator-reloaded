@@ -94,6 +94,28 @@ export async function fetchEntityDefinitionsFromSalesforce(connection) {
 }
 
 /**
+ * @typedef {Object} CustomSettingDefinition
+ * @property {string} DurableId CustomObject Id of the custom setting definition.
+ * @property {string} KeyPrefix Record Id prefix of the custom setting data.
+ * @property {string} Label
+ * @property {string} QualifiedApiName
+ */
+
+/**
+ * Fetch custom setting definitions via Tooling API. They are queried apart from
+ * other EntityDefinition records so they do not count toward that query's OFFSET cap.
+ * @param {SalesforceConnection} connection Salesforce connection instance
+ * @returns {Promise<CustomSettingDefinition[]>}
+ */
+export async function fetchCustomSettingsFromSalesforce(connection) {
+  const soql = `SELECT DurableId, KeyPrefix, Label, QualifiedApiName
+  FROM EntityDefinition
+  WHERE IsCustomSetting = TRUE
+  ORDER BY QualifiedApiName`;
+  return connection.toolingQuery(soql);
+}
+
+/**
  * @typedef {Object} FlowDefinition
  * @property {string} ActiveVersionId
  * @property {string} Id

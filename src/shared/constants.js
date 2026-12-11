@@ -116,6 +116,7 @@ export const SETUP_NODE_TYPES = 'SetupBased';
 // Command settings for Entity Definitions
 export const ENTITY_DEFINITION_SETTINGS_KEY = 'EntityDefinition';
 export const CUSTOM_METADATA_ENTITY_TYPE = 'CustomMetadata';
+export const CUSTOM_SETTING_ENTITY_TYPE = 'CustomSetting';
 export const SOBJECT_ENTITY_TYPE = 'SObjectEntityType';
 
 // Command settings for Flow Definitions

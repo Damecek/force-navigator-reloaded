@@ -44,6 +44,14 @@ const records = {
       Label: 'Config',
     },
   ],
+  CustomSetting: [
+    {
+      DurableId: '01Isetting',
+      KeyPrefix: 'a02',
+      Label: 'Feature Flag',
+      QualifiedApiName: 'FeatureFlag__c',
+    },
+  ],
   FlowDefinition: [
     {
       Id: '300flow',
@@ -65,7 +73,10 @@ const records = {
   PermissionSetGroup: [{ Id: '0PGgroup', MasterLabel: 'Sales Team' }],
   User: [{ Id: '005user', Name: 'Test User' }],
 };
-const query = async (soql) => records[/FROM\s+(\w+)/i.exec(soql)[1]] ?? [];
+const query = async (soql) =>
+  /IsCustomSetting = TRUE/.test(soql)
+    ? records.CustomSetting
+    : (records[/FROM\s+(\w+)/i.exec(soql)[1]] ?? []);
 
 test('catalog imports without browser globals and loads every navigational family', async () => {
   assert.equal(typeof globalThis.chrome, 'undefined');
@@ -92,6 +103,10 @@ test('catalog imports without browser globals and loads every navigational famil
       '/lightning/setup/CustomMetadata/page?address=/m00/e',
     'custommetadata-list-m00':
       '/lightning/setup/CustomMetadata/page?address=/m00',
+    'customsetting-detail-01Isetting':
+      '/lightning/setup/CustomSettings/page?address=%2Fsetup%2Fui%2FviewCustomSettings.apexp%3Fid%3D01Isetting',
+    'customsetting-manage-a02':
+      '/lightning/setup/CustomSettings/page?address=%2Fsetup%2Fui%2FlistCustomSettingsData.apexp%3Fid%3Da02',
     'flow-definition-300flow': '/lightning/setup/Flows/page?address=%2F300flow',
     'flow-latest-300flow':
       '/builder_platform_interaction/flowBuilder.app?flowId=301latest',

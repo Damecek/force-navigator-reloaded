@@ -34,10 +34,16 @@ const SOURCE_LOADERS = {
         'ServiceSetup',
       ])
     ),
-  objects: async (connection) =>
-    builders.buildEntityCommands(
-      await queries.fetchEntityDefinitionsFromSalesforce(connection)
-    ),
+  objects: async (connection) => {
+    const [entities, customSettings] = await Promise.all([
+      queries.fetchEntityDefinitionsFromSalesforce(connection),
+      queries.fetchCustomSettingsFromSalesforce(connection),
+    ]);
+    return [
+      ...builders.buildEntityCommands(entities),
+      ...builders.buildCustomSettingCommands(customSettings),
+    ];
+  },
   flows: async (connection) =>
     builders.buildFlowCommands(
       await queries.fetchFlowDefinitionsFromSalesforce(connection)
