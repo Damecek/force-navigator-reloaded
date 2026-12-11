@@ -67,7 +67,7 @@ printing the login URL.
 All supported sources load by default. Repeat `--source` to load only selected families, or repeat `--exclude-source`
 to omit families. When combined, exclusions remove sources from the explicit selection; an excluded source always wins.
 A selection that leaves no sources is rejected before loading. Available sources are `static`, `setup`, `objects`,
-`flows`, `apex-classes`, `apex-triggers`, `experience-sites`, `apps`, `permission-sets`, `permission-set-groups`, and `users`.
+`custom-settings`, `flows`, `apex-classes`, `apex-triggers`, `experience-sites`, `apps`, `permission-sets`, `permission-set-groups`, and `users`.
 For example, `--source objects --source flows --exclude-source flows` loads only objects.
 
 Cached catalogs expire after six hours and are isolated by org, username, API version, catalog version, and selected

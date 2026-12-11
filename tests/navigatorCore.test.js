@@ -142,6 +142,29 @@ test('catalog imports without browser globals and loads every navigational famil
   );
 });
 
+test('a failed custom settings query keeps object commands', async () => {
+  const { commands, errors } = await loadCatalog({
+    sources: ['objects', 'custom-settings'],
+    connection: {
+      query,
+      toolingQuery: async (soql) => {
+        if (/IsCustomSetting = TRUE/.test(soql)) {
+          throw new Error('Custom settings denied');
+        }
+        return query(soql);
+      },
+    },
+  });
+  assert.deepEqual(errors, [
+    { source: 'custom-settings', message: 'Custom settings denied' },
+  ]);
+  assert.ok(commands.some((command) => command.id === 'sobject-new-Account'));
+  assert.equal(
+    commands.some((command) => command.source === 'custom-settings'),
+    false
+  );
+});
+
 test('catalog distinguishes failed sources from empty sources and preserves successes', async () => {
   const { commands, errors } = await loadCatalog({
     sources: ['static', 'apex-classes', 'users'],
