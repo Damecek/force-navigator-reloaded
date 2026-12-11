@@ -62,7 +62,8 @@ Type to filter, move with the arrow keys, and press Enter to open the selected p
 An optional query prefills the palette. Frequently used commands rise to the top, and `? text` opens Salesforce global
 record search. Results align command labels, sources, and usage counts in separate columns. All supported navigation
 sources, Object Manager sections, and flow variants are enabled by default.
-Use `--source` to select categories or `--exclude-source` to leave categories out. A loading indicator shows when the
+Use `--source` to select categories or `--exclude-source` to leave categories out. Custom settings are a separate
+`custom-settings` category, so `--source objects` does not include them. A loading indicator shows when the
 plugin fetches commands from your org on a cache miss or refresh. Add `--debug` to inspect cache status and Salesforce
 request timings; combine it with `--refresh` to measure loading from the org. Navigation commands open pages; they do not save
 records or deploy metadata.
