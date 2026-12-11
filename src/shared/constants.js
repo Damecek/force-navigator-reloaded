@@ -39,6 +39,9 @@ export const MENU_CACHE_TTL = 3600 * 1000 * 24; // 24 hours
 export const ENTITY_CACHE_KEY = 'entityDefinitions';
 export const ENTITY_CACHE_TTL = 3600 * 1000 * 6; // 6 hours
 
+export const CUSTOM_SETTING_CACHE_KEY = 'customSettings';
+export const CUSTOM_SETTING_CACHE_TTL = 3600 * 1000 * 6; // 6 hours
+
 export const FLOW_CACHE_KEY = 'flowDefinitions';
 export const FLOW_CACHE_TTL = 3600 * 1000 * 3; // 3 hour
 
@@ -66,6 +69,7 @@ export const LOGIN_AS_CACHE_TTL = 3600 * 1000 * 6; // 6 hour
 export const COMMAND_CACHE_KEYS = [
   MENU_CACHE_KEY,
   ENTITY_CACHE_KEY,
+  CUSTOM_SETTING_CACHE_KEY,
   FLOW_CACHE_KEY,
   APEX_CLASS_CACHE_KEY,
   APEX_TRIGGER_CACHE_KEY,

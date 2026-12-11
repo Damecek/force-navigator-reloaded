@@ -17,6 +17,8 @@ import {
   CacheManager,
   COMMANDS_SETTINGS_KEY,
   CUSTOM_METADATA_ENTITY_TYPE,
+  CUSTOM_SETTING_CACHE_KEY,
+  CUSTOM_SETTING_CACHE_TTL,
   CUSTOM_SETTING_ENTITY_TYPE,
   ENTITY_CACHE_KEY,
   ENTITY_CACHE_TTL,
@@ -108,6 +110,7 @@ export async function getCommands(hostname) {
       loginAs,
       setup,
       entity,
+      customSetting,
       flow,
       apexClass,
       apexTrigger,
@@ -119,6 +122,7 @@ export async function getCommands(hostname) {
       getLoginAsCommands(instanceHostname, loadUsers),
       getSetupCommands(instanceHostname, connection),
       getEntityCommands(instanceHostname, connection),
+      getCustomSettingCommands(instanceHostname, connection),
       getFlowCommands(instanceHostname, connection),
       getApexClassCommands(instanceHostname, connection),
       getApexTriggerCommands(instanceHostname, connection),
@@ -132,6 +136,7 @@ export async function getCommands(hostname) {
       ...staticCommands,
       ...setup,
       ...entity,
+      ...customSetting,
       ...flow,
       ...apexClass,
       ...apexTrigger,
@@ -303,23 +308,41 @@ async function getEntityCommands(hostname, connection) {
           ENTITY_DEFINITION_SETTINGS_KEY,
           SOBJECT_ENTITY_TYPE,
         ])) ?? {};
-      const includeCustomSettings = await getSetting([
-        COMMANDS_SETTINGS_KEY,
-        ENTITY_DEFINITION_SETTINGS_KEY,
-        CUSTOM_SETTING_ENTITY_TYPE,
-      ]);
-      const customSettings = includeCustomSettings
-        ? await fetchCustomSettingsFromSalesforce(connection)
-        : [];
-      return [
-        ...buildEntityCommands(
-          entities,
-          includeCustomMetadata,
-          includeSObjectSettings
-        ),
-        ...buildCustomSettingCommands(customSettings),
-      ];
+      return buildEntityCommands(
+        entities,
+        includeCustomMetadata,
+        includeSObjectSettings
+      );
     },
+  });
+}
+
+/**
+ * Retrieves custom setting navigation commands via Salesforce Tooling API.
+ * They have their own cache so a failure does not remove object commands.
+ * @param {string} hostname Domain hostname (e.g., "myorg.lightning.force.com").
+ * @param {SalesforceConnection} connection Salesforce connection instance
+ * @returns {Promise<Array<{id: string, label: string, path: string}>>}
+ */
+async function getCustomSettingCommands(hostname, connection) {
+  const includeCustomSettings = await getSetting([
+    COMMANDS_SETTINGS_KEY,
+    ENTITY_DEFINITION_SETTINGS_KEY,
+    CUSTOM_SETTING_ENTITY_TYPE,
+  ]);
+  if (!includeCustomSettings) {
+    return [];
+  }
+
+  return getCommandsWithCache({
+    hostname,
+    cacheKey: CUSTOM_SETTING_CACHE_KEY,
+    ttl: CUSTOM_SETTING_CACHE_TTL,
+    sourceName: 'getCustomSettingCommands',
+    buildCommands: async () =>
+      buildCustomSettingCommands(
+        await fetchCustomSettingsFromSalesforce(connection)
+      ),
   });
 }
 

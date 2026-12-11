@@ -247,6 +247,7 @@ test('getCommands fetches and includes Experience Cloud commands in the navigati
     APEX_CLASS_CACHE_KEY,
     APEX_TRIGGER_CACHE_KEY,
     CacheManager,
+    CUSTOM_SETTING_CACHE_KEY,
     ENTITY_CACHE_KEY,
     FLOW_CACHE_KEY,
     LIGHTNING_APP_CACHE_KEY,
@@ -272,6 +273,7 @@ test('getCommands fetches and includes Experience Cloud commands in the navigati
     [
       APEX_CLASS_CACHE_KEY,
       APEX_TRIGGER_CACHE_KEY,
+      CUSTOM_SETTING_CACHE_KEY,
       ENTITY_CACHE_KEY,
       FLOW_CACHE_KEY,
       LIGHTNING_APP_CACHE_KEY,
@@ -331,6 +333,7 @@ test('getCommands skips Experience Cloud queries when the source is disabled', a
     APEX_CLASS_CACHE_KEY,
     APEX_TRIGGER_CACHE_KEY,
     CacheManager,
+    CUSTOM_SETTING_CACHE_KEY,
     ENTITY_CACHE_KEY,
     FLOW_CACHE_KEY,
     LIGHTNING_APP_CACHE_KEY,
@@ -358,6 +361,7 @@ test('getCommands skips Experience Cloud queries when the source is disabled', a
     [
       APEX_CLASS_CACHE_KEY,
       APEX_TRIGGER_CACHE_KEY,
+      CUSTOM_SETTING_CACHE_KEY,
       ENTITY_CACHE_KEY,
       FLOW_CACHE_KEY,
       LIGHTNING_APP_CACHE_KEY,

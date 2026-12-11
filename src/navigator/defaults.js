@@ -45,6 +45,7 @@ export const DEFAULT_SOURCES = Object.freeze([
   'static',
   'setup',
   'objects',
+  'custom-settings',
   'flows',
   'experience-sites',
   'apps',
